@@ -26,7 +26,7 @@ const renderData = () => {
     removeButton.setAttribute('aria-label', 'Delete task');
     li.draggable = true;
     cardTitle.textContent = task.title;
-    removeButton.textContent = 'X';
+    removeButton.textContent = '×';
     removeButton.addEventListener('click', () => {
       tasks = tasks.filter((item) => item.id !== task.id);
       saveTasks();
