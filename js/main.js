@@ -18,12 +18,24 @@ const renderData = () => {
     const column = document.querySelector(`#${task.status}`);
     const list = column.querySelector('.column__cards');
     const li = document.createElement('li');
-    li.draggable = true;
+    const cardTitle = document.createElement('span');
+    const removeButton = document.createElement('button');
     li.classList.add('card');
-    li.textContent = task.title;
+    cardTitle.classList.add('card__title');
+    removeButton.classList.add('card__delete');
+    removeButton.setAttribute('aria-label', 'Delete task');
+    li.draggable = true;
+    cardTitle.textContent = task.title;
+    removeButton.textContent = 'X';
+    removeButton.addEventListener('click', () => {
+      tasks = tasks.filter((item) => item.id !== task.id);
+      saveTasks();
+      renderData();
+    });
     li.addEventListener('dragstart', (e) => {
       e.dataTransfer.setData('text/plain', task.id);
     });
+    li.append(cardTitle, removeButton);
     list.appendChild(li);
   });
 };
