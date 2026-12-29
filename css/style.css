@@ -90,6 +90,7 @@ h1 {
 
 .column__cards {
   display: flex;
+  min-height: 4rem;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0;
@@ -133,6 +134,26 @@ h1 {
   border: 1px solid var(--color-primary);
   border-radius: 0.25rem;
   outline: none;
+}
+
+.card__move {
+  background-color: transparent;
+  border: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.25rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--color-primary);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
 }
 
 /* Mobile version */

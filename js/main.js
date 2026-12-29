@@ -1,11 +1,27 @@
 // Get Dom element
 const formEl = document.querySelector('#addTask');
 const inputEl = document.querySelector('#inputTask');
+const allColumns = document.querySelectorAll('.column');
+const columns = Array.from(allColumns, (column) => column.id);
 
 let tasks = JSON.parse(localStorage.getItem('kanban-tasks')) || [];
 
 const saveTasks = () => {
   localStorage.setItem('kanban-tasks', JSON.stringify(tasks));
+};
+
+// Move task with click
+const moveTask = (taskId, direction) => {
+  tasks = tasks.map((item) => {
+    if (item.id === taskId) {
+      const currentIndex = columns.indexOf(item.status);
+      const newIndex = currentIndex + direction;
+      return { ...item, status: columns[newIndex] };
+    }
+    return item;
+  });
+  saveTasks();
+  renderTasks();
 };
 
 // Render data
@@ -20,13 +36,28 @@ const renderTasks = () => {
     const li = document.createElement('li');
     const cardTitle = document.createElement('span');
     const removeButton = document.createElement('button');
+    const moveLeftButton = document.createElement('button');
+    const moveRightButton = document.createElement('button');
     li.classList.add('card');
     cardTitle.classList.add('card__title');
     removeButton.classList.add('card__delete');
+    moveLeftButton.classList.add('card__move');
+    moveRightButton.classList.add('card__move');
     removeButton.setAttribute('aria-label', 'Delete task');
+    moveLeftButton.setAttribute('aria-label', 'Move left');
+    moveRightButton.setAttribute('aria-label', 'Move right');
     li.draggable = true;
     cardTitle.textContent = task.title;
     removeButton.textContent = '×';
+    moveLeftButton.textContent = '\u2190';
+    moveRightButton.textContent = '\u2192';
+    moveLeftButton.disabled = task.status === columns[0];
+    moveRightButton.disabled = task.status === columns[columns.length - 1];
+
+    // Click on move button
+    moveLeftButton.addEventListener('click', () => moveTask(task.id, -1));
+    moveRightButton.addEventListener('click', () => moveTask(task.id, 1));
+
     // Listener on delete button
     removeButton.addEventListener('click', () => {
       tasks = tasks.filter((item) => item.id !== task.id);
@@ -71,14 +102,13 @@ const renderTasks = () => {
       editInput.addEventListener('blur', saveEdit);
     });
 
-    li.append(cardTitle, removeButton);
+    li.append(cardTitle, moveLeftButton, moveRightButton, removeButton);
     list.appendChild(li);
   });
 };
 renderTasks();
 
 // Dragover and Drop
-const allColumns = document.querySelectorAll('.column');
 allColumns.forEach((column) => {
   column.addEventListener('dragover', (e) => {
     e.preventDefault();
